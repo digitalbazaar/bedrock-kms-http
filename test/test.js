@@ -13,13 +13,31 @@ import '@bedrock/ssm-mongodb';
 import '@bedrock/test';
 import '@bedrock/karma';
 
+const kmsModulesByProduct = new Map([
+  ['restricted-kms', ['ssm-v1']],
+  ['empty-kms-module-list', []],
+  ['invalid-kms-module-list', 'ssm-v1']
+]);
+
 bedrock.events.on('bedrock.init', async () => {
-  /* Handlers need to be added before `bedrock.start` is called. These are
-  no-op handlers to enable meter usage without restriction */
+  // Register meter handlers before `bedrock.start`.
   handlers.setCreateHandler({
     handler({meter} = {}) {
       // use configured meter usage reporter as service ID for tests
       meter.serviceId = bedrock.config['app-identity'].seeds.services.webkms.id;
+      return {meter};
+    }
+  });
+  handlers.setFetchHandler({
+    handler({meter} = {}) {
+      const kmsModules = kmsModulesByProduct.get(meter.product.id);
+      if(kmsModules) {
+        meter.limits = {
+          operations: -1,
+          storage: -1,
+          attenuations: {webkms: {kmsModules}}
+        };
+      }
       return {meter};
     }
   });

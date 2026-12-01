@@ -58,6 +58,7 @@ bedrock.events.on('bedrock.init', async () => {
     }
   });
   handlers.setUpdateHandler({handler: ({meter} = {}) => ({meter})});
+  handlers.setFetchHandler({handler: ({meter} = {}) => ({meter})});
   handlers.setRemoveHandler({handler: ({meter} = {}) => ({meter})});
   handlers.setUseHandler({handler: ({meter} = {}) => ({meter})});
 });
