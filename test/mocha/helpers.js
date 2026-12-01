@@ -19,7 +19,11 @@ import {ZcapClient} from '@digitalbazaar/ezcap';
 const {purposes: {AssertionProofPurpose}} = jsigs;
 const {ZCAP_CONTEXT_URL} = zcapConstants;
 
-export async function createMeter({capabilityAgent} = {}) {
+export async function createMeter({
+  capabilityAgent,
+  // mock ID for webkms service product
+  productId = 'urn:uuid:80a82316-e8c2-11eb-9570-10bf48838a41'
+} = {}) {
   // create signer using the application's capability invocation key
   const {keys: {capabilityInvocationKey}} = getAppIdentity();
 
@@ -32,10 +36,7 @@ export async function createMeter({capabilityAgent} = {}) {
   const meterService = `${bedrock.config.server.baseUri}/meters`;
   let meter = {
     controller: capabilityAgent.id,
-    product: {
-      // mock ID for webkms service product
-      id: 'urn:uuid:80a82316-e8c2-11eb-9570-10bf48838a41'
-    }
+    product: {id: productId}
   };
   ({data: {meter}} = await zcapClient.write({url: meterService, json: meter}));
 

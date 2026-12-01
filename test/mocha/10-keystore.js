@@ -37,6 +37,91 @@ describe('bedrock-kms-http API', () => {
       const {id: capabilityAgentId} = capabilityAgent;
       result.controller.should.equal(capabilityAgentId);
     });
+    it('creates a keystore with an allowed KMS module', async () => {
+      const secret = 'b07e6b31-d910-438e-9a5f-08d945a5f676';
+      const handle = 'testKey1';
+      const capabilityAgent = await CapabilityAgent.fromSecret(
+        {secret, handle});
+      const {id: meterId} = await helpers.createMeter({
+        capabilityAgent, productId: 'restricted-kms'
+      });
+
+      let err;
+      let result;
+      try {
+        result = await helpers.createKeystore({capabilityAgent, meterId});
+      } catch(e) {
+        err = e;
+      }
+      assertNoError(err);
+      should.exist(result);
+      result.kmsModule.should.equal('ssm-v1');
+    });
+    it('rejects a KMS module outside the allowlist', async () => {
+      const secret = 'b07e6b31-d910-438e-9a5f-08d945a5f676';
+      const handle = 'testKey1';
+      const capabilityAgent = await CapabilityAgent.fromSecret(
+        {secret, handle});
+      const {id: meterId} = await helpers.createMeter({
+        capabilityAgent, productId: 'restricted-kms'
+      });
+
+      let err;
+      let result;
+      try {
+        result = await helpers.createKeystore({
+          capabilityAgent, meterId, kmsModule: 'ssm'
+        });
+      } catch(e) {
+        err = e;
+      }
+      should.exist(err);
+      should.not.exist(result);
+      err.status.should.equal(403);
+      err.data.type.should.equal('NotAllowedError');
+    });
+    it('rejects a KMS module when the allowlist is empty', async () => {
+      const secret = 'b07e6b31-d910-438e-9a5f-08d945a5f676';
+      const handle = 'testKey1';
+      const capabilityAgent = await CapabilityAgent.fromSecret(
+        {secret, handle});
+      const {id: meterId} = await helpers.createMeter({
+        capabilityAgent, productId: 'empty-kms-module-list'
+      });
+
+      let err;
+      let result;
+      try {
+        result = await helpers.createKeystore({capabilityAgent, meterId});
+      } catch(e) {
+        err = e;
+      }
+      should.exist(err);
+      should.not.exist(result);
+      err.status.should.equal(403);
+      err.data.type.should.equal('NotAllowedError');
+    });
+    it('rejects a KMS module when the allowlist is a string', async () => {
+      const secret = 'b07e6b31-d910-438e-9a5f-08d945a5f676';
+      const handle = 'testKey1';
+      const capabilityAgent = await CapabilityAgent.fromSecret(
+        {secret, handle});
+      const {id: meterId} = await helpers.createMeter({
+        capabilityAgent, productId: 'invalid-kms-module-list'
+      });
+
+      let err;
+      let result;
+      try {
+        result = await helpers.createKeystore({capabilityAgent, meterId});
+      } catch(e) {
+        err = e;
+      }
+      should.exist(err);
+      should.not.exist(result);
+      err.status.should.equal(403);
+      err.data.type.should.equal('NotAllowedError');
+    });
     it('creates a keystore including proper ipAllowList', async () => {
       const secret = 'b07e6b31-d910-438e-9a5f-08d945a5f676';
       const handle = 'testKey1';
