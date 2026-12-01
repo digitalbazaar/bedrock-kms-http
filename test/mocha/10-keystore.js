@@ -7,6 +7,7 @@ import {DEFAULT_HEADERS, httpClient} from '@digitalbazaar/http-client';
 import {agent} from '@bedrock/https-agent';
 import {CapabilityAgent} from '@digitalbazaar/webkms-client';
 import {Ed25519Signature2020} from '@digitalbazaar/ed25519-signature-2020';
+import {meters} from '@bedrock/meter-usage-reporter';
 import {mockData} from './mock.data.js';
 import {
   signCapabilityInvocation
@@ -56,6 +57,17 @@ describe('bedrock-kms-http API', () => {
       assertNoError(err);
       should.exist(result);
       result.kmsModule.should.equal('ssm-v1');
+    });
+    it('aggregates storage for a keystore without revocations', async () => {
+      const secret = 'b07e6b31-d910-438e-9a5f-08d945a5a676';
+      const handle = 'testKey1';
+      const capabilityAgent = await CapabilityAgent.fromSecret(
+        {secret, handle});
+      const {meterId} = await helpers.createKeystore({capabilityAgent});
+
+      await meters.reportEligibleSample();
+      const {meter} = await meters.get({id: meterId});
+      meter.usage.storage.should.equal(bedrock.config.kms.storageCost.keystore);
     });
     it('rejects a KMS module outside the allowlist', async () => {
       const secret = 'b07e6b31-d910-438e-9a5f-08d945a5f676';
