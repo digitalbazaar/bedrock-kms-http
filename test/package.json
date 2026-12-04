@@ -25,7 +25,7 @@
     "@bedrock/kms": "^16.2.0",
     "@bedrock/kms-http": "file:..",
     "@bedrock/ledger-context": "^25.0.0",
-    "@bedrock/meter": "^6.0.0",
+    "@bedrock/meter": "github:digitalbazaar/bedrock-meter#enforce-restrictions",
     "@bedrock/meter-http": "github:digitalbazaar/bedrock-meter-http#enforce-restrictions",
     "@bedrock/meter-usage-reporter": "^10.3.5",
     "@bedrock/mongodb": "^11.0.1",
