@@ -33,7 +33,7 @@ bedrock.events.on('bedrock.init', async () => {
       const kmsModules = kmsModulesByProduct.get(meter.product.id);
       if(kmsModules) {
         meter.limits = {
-          operations: -1,
+          compute: -1,
           storage: -1,
           attenuations: {webkms: {kmsModules}}
         };
