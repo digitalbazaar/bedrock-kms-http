@@ -1,5 +1,10 @@
 # bedrock-kms-http ChangeLog
 
+## 23.5.1 - 2026-12-11
+
+### Fixed
+- Fix peer dependencies.
+
 ## 23.5.0 - 2026-12-11
 
 ### Changed
