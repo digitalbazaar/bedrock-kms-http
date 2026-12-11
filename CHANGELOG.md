@@ -1,5 +1,12 @@
 # bedrock-kms-http ChangeLog
 
+## 23.5.0 - 2026-12-dd
+
+### Changed
+- Enforce KMS module allow list attenuation from meter.
+- Update dependencies:
+  - `@bedrock/meter-usage-reporter@10.4`.
+
 ## 23.4.3 - 2026-11-20
 
 ### Changed
